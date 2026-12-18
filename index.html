@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zikirmatik</title>
+<meta name="claude:search" content="Telefon için sade bir zikirmatik: ekrana dokundukça sayan büyük bir sayaç, etrafında dolan tesbih taneleri ve üstte yapıştırılan duanın okunduğu bir alan. Hedef sayı seçilir, sıfırlama basılı tutularak yapılır, istenirse yeni zikirler eklenir. Koyu yeşil ve altın renkli, internetsiz çalışan bir tesbih sayacı.">
+<meta name="theme-color" content="#0d2722">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#0d2722;--bg2:#123630;--card:#163d36;--line:#2a524a;--ink:#f1ebdd;--mut:#a9bdb4;--gold:#dcb96a;--gold2:#f3d897;--dim:#2c4f47;--shade:rgba(0,0,0,.45)}
+:root[data-theme=light]{color-scheme:light;--bg:#f2efe6;--bg2:#e8e4d7;--card:#fbfaf5;--line:#d8d2c0;--ink:#16352e;--mut:#5f736b;--gold:#a57d2c;--gold2:#7d5c17;--dim:#d9d3c1;--shade:rgba(20,40,30,.28)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% 72%,var(--bg2),var(--bg) 70%);background-attachment:fixed;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+svg{display:block}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px}
+.zname{display:flex;align-items:center;gap:6px;padding:8px 12px 8px 4px;font-weight:600;font-size:18px;border-radius:12px;min-height:44px;max-width:75%}
+.zname span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zname svg{flex:none;opacity:.7}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.ib:active{background:var(--dim)}
+.dua{margin-top:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px 8px;flex:none;display:flex;flex-direction:column;max-height:36dvh}
+.dua.closed .dtext{display:none}
+.dtext{overflow-y:auto;font-family:Amiri,serif;font-size:var(--fs,22px);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start;padding-bottom:6px;scrollbar-width:thin}
+.dtext p{margin:0 0 .3em;unicode-bidi:plaintext}
+.dtext p[dir=rtl]{font-size:1.25em;line-height:2}
+.empty{display:block;font-family:Manrope,sans-serif;width:100%;text-align:center;color:var(--mut);padding:18px 8px;font-size:15px;border:1.5px dashed var(--line);border-radius:14px;margin-bottom:8px}
+.dbar{display:flex;align-items:center;gap:2px;border-top:1px solid var(--line);padding-top:4px;color:var(--mut);font-size:14px}
+.dbar .sp{flex:1}
+.dbar button{min-height:40px;min-width:40px;padding:0 10px;border-radius:10px;font-weight:600}
+.dbar button:active{background:var(--dim)}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;min-height:220px}
+.ring{width:min(100%,46dvh,420px);aspect-ratio:1;position:relative}
+.ring svg{width:100%;height:100%}
+.bead{fill:var(--dim);transition:fill .25s,r .2s}
+.bead.on{fill:var(--gold)}
+.bead.now{fill:var(--gold2)}
+.imame{fill:var(--gold)}
+.cord{fill:none;stroke:var(--line);stroke-width:1.2}
+.mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.num{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:clamp(68px,22vw,118px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;transition:transform .12s ease-out,color .3s}
+.num.tap{transform:scale(1.06)}
+.sub{margin-top:10px;color:var(--mut);font-size:14px;font-weight:600;min-height:21px}
+.done .num{color:var(--gold2)}
+.done .ring svg{filter:drop-shadow(0 0 18px color-mix(in srgb,var(--gold) 55%,transparent))}
+.hint{position:absolute;bottom:4px;left:0;right:0;text-align:center;color:var(--mut);font-size:13px;opacity:.8;pointer-events:none}
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding-top:6px}
+.pill{min-height:48px;border-radius:24px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:15px;background:var(--card);border:1px solid var(--line)}
+.pill:active{background:var(--dim)}
+.tgt{min-width:118px}
+.tgt b{color:var(--gold);font-weight:600}
+.reset{position:relative;overflow:hidden;justify-self:end}
+.undo{justify-self:start}
+.reset i{position:absolute;inset:0;background:color-mix(in srgb,var(--gold) 35%,transparent);transform:scaleX(0);transform-origin:left;pointer-events:none}
+.reset.hold i{transform:scaleX(1);transition:transform .9s linear}
+.reset span,.reset svg{position:relative}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;transition:.25s;pointer-events:none;z-index:30;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{color:var(--bg);background:color-mix(in srgb,var(--bg) 18%,transparent);border-radius:10px;padding:8px 12px;font-weight:700}
+.scrim{position:fixed;inset:0;background:var(--shade);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;background:var(--card);border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);z-index:25;max-height:88dvh;overflow-y:auto;border-top:1px solid var(--line)}
+.sheet.show{transform:none}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.sheet h2{font-size:19px;margin:0 0 12px;font-weight:600}
+.sheet label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin:12px 0 6px}
+.field{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:16px/1.6 Manrope,sans-serif}
+textarea.field{min-height:30dvh;resize:vertical;font-family:Amiri,serif;font-size:19px;line-height:1.8;unicode-bidi:plaintext}
+.row{display:flex;gap:10px;margin-top:16px}
+.row>*{flex:1}
+.btn{min-height:48px;border-radius:14px;font-weight:600;background:var(--bg);border:1px solid var(--line)}
+.btn.pri{background:var(--gold);color:#132b25;border-color:var(--gold)}
+.btn.sm{flex:none;min-height:38px;padding:0 14px;font-size:14px;margin-top:6px}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chip{min-height:44px;min-width:62px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#132b25}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:4px 4px 4px 14px}
+.item.on{border-color:var(--gold)}
+.item .go{flex:1;text-align:start;min-height:50px;display:flex;flex-direction:column;justify-content:center}
+.item .go b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .go small{color:var(--mut);font-size:13px}
+.add{width:100%;margin-top:10px;border:1.5px dashed var(--line);background:none}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:3px}
+.seg button{flex:1;min-height:42px;border-radius:11px;font-weight:600;font-size:14px;color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px var(--shade)}
+.danger{color:#e07a6b}
+.note{color:var(--mut);font-size:13px;margin:8px 0 0}
+@media (max-height:640px){.dua{max-height:30dvh}.ring{width:min(100%,40dvh)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="zname" id="zbtn" aria-label="Zikirler"><span id="zt">Zikrim</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button class="ib" id="setbtn" aria-label="Ayarlar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </header>
+
+  <section class="dua" id="dua">
+    <div class="dtext" id="dtext"></div>
+    <div class="dbar">
+      <button id="fsm" aria-label="Yazıyı küçült">A−</button>
+      <button id="fsp" aria-label="Yazıyı büyüt">A+</button>
+      <span class="sp"></span>
+      <button id="dhide">Gizle</button>
+      <button id="dedit">Düzenle</button>
+    </div>
+  </section>
+
+  <section class="stage" id="stage" aria-label="Saymak için dokun">
+    <div class="ring" id="ring">
+      <svg viewBox="0 0 300 300" id="beads" aria-hidden="true"></svg>
+      <div class="mid"><div class="num" id="num">0</div><div class="sub" id="sub"></div></div>
+    </div>
+    <div class="hint" id="hint">Saymak için ekrana dokun</div>
+  </section>
+
+  <div class="bar">
+    <button class="pill undo" id="undo" aria-label="Bir geri al"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>−1</span></button>
+    <button class="pill tgt" id="tgtbtn">Hedef <b id="tgtv">33</b></button>
+    <button class="pill reset" id="reset" aria-label="Sıfırlamak için basılı tut"><i></i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Sıfırla</span></button>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="tmsg"></span><button id="tact">Geri al</button></div>
+<div class="scrim" id="scrim"></div>
+
+<div class="sheet" id="sh-list" role="dialog" aria-label="Zikirler">
+  <div class="grab"></div><h2>Zikirlerim</h2>
+  <div class="list" id="list"></div>
+  <button class="btn add" id="addz">+ Yeni zikir ekle</button>
+</div>
+
+<div class="sheet" id="sh-edit" role="dialog" aria-label="Zikri düzenle">
+  <div class="grab"></div><h2 id="edh">Zikri düzenle</h2>
+  <label for="ename">Adı</label>
+  <input class="field" id="ename" maxlength="40" placeholder="Örneğin: Sabah zikri">
+  <label for="etext">Dua metni</label>
+  <textarea class="field" id="etext" placeholder="Okuyacağın duayı buraya yapıştır. Arapça, Türkçe ya da ikisi bir arada olabilir."></textarea>
+  <button class="btn sm" id="paste">Panodan yapıştır</button>
+  <div class="row"><button class="btn" id="ecancel">Vazgeç</button><button class="btn pri" id="esave">Kaydet</button></div>
+  <div class="row" id="delrow"><button class="btn danger" id="edel">Bu zikri sil</button></div>
+</div>
+
+<div class="sheet" id="sh-tgt" role="dialog" aria-label="Hedef">
+  <div class="grab"></div><h2>Hedef sayı</h2>
+  <div class="chips" id="chips"></div>
+  <label for="tcustom">Başka bir sayı</label>
+  <div class="row" style="margin-top:0"><input class="field" id="tcustom" type="number" inputmode="numeric" min="1" max="100000" placeholder="Örneğin 500"><button class="btn pri" id="tset" style="flex:none;padding:0 20px">Tamam</button></div>
+  <label>Hedefe gelince</label>
+  <div class="seg" id="seg-loop"><button data-v="loop">Yeni tura başla</button><button data-v="go">Saymaya devam</button></div>
+</div>
+
+<div class="sheet" id="sh-set" role="dialog" aria-label="Ayarlar">
+  <div class="grab"></div><h2>Ayarlar</h2>
+  <label>Görünüm</label>
+  <div class="seg" id="seg-theme"><button data-v="dark">Koyu</button><button data-v="light">Açık</button></div>
+  <label>Ekran</label>
+  <div class="seg" id="seg-wake"><button data-v="1">Açık kalsın</button><button data-v="0">Kendi kapansın</button></div>
+  <p class="note">Sayılar ve dualar yalnız bu telefonda saklanır, internet gerekmez.</p>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const KEY='zikirmatik.v1';
+const N=33;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const blank=()=>({id:uid(),name:'Zikrim',dua:'',target:33,count:0,tur:0});
+let S;
+function load(){
+  let d=null;
+  try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!d&&window.claude?.hot?.data?.S)d=window.claude.hot.data.S;
+  if(!d||!Array.isArray(d.list)||!d.list.length){const z=blank();d={cur:z.id,theme:'dark',wake:1,loop:'loop',fs:22,hideDua:0,list:[z]}}
+  if(!d.list.find(z=>z.id===d.cur))d.cur=d.list[0].id;
+  return d;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const Z=()=>S.list.find(z=>z.id===S.cur);
+
+/* beads */
+const svg=$('beads');
+(()=>{
+  let h='<circle class="cord" cx="150" cy="150" r="128"/>';
+  for(let i=0;i<N;i++){
+    const a=(-90+(i+.5)*360/N)*Math.PI/180;
+    h+=`<circle class="bead" data-i="${i}" cx="${(150+128*Math.cos(a)).toFixed(2)}" cy="${(150+128*Math.sin(a)).toFixed(2)}" r="8.6"/>`;
+  }
+  h+='<rect class="imame" x="144.5" y="4" width="11" height="26" rx="5.5"/><circle class="imame" cx="150" cy="22" r="3" style="fill:var(--bg)"/>';
+  svg.innerHTML=h;
+})();
+const beads=[...svg.querySelectorAll('.bead')];
+
+function render(){
+  const z=Z();
+  document.documentElement.dataset.theme=S.theme;
+  document.querySelector('meta[name=theme-color]').content=S.theme==='light'?'#f2efe6':'#0d2722';
+  $('zt').textContent=z.name;
+  const dt=$('dtext');
+  $('dua').classList.toggle('closed',!!S.hideDua&&!!z.dua);
+  $('dhide').textContent=S.hideDua?'Göster':'Gizle';
+  $('dhide').style.display=z.dua?'':'none';
+  $('fsm').style.display=$('fsp').style.display=z.dua?'':'none';
+  dt.style.setProperty('--fs',S.fs+'px');
+  if(z.dua){
+    dt.innerHTML='';
+    for(const line of z.dua.split('\n')){
+      const p=document.createElement('p');
+      p.textContent=line||'\u00a0';
+      if(/[\u0600-\u06FF]/.test(line)&&!/[a-zA-ZçğıöşüÇĞİÖŞÜ]{3}/.test(line))p.dir='rtl';else p.dir='auto';
+      dt.appendChild(p);
+    }
+  }else{
+    dt.innerHTML='<button class="empty" id="emp">Okuyacağın duayı eklemek için dokun</button>';
+    $('emp').onclick=()=>openEdit(z.id);
+    $('dua').classList.remove('closed');
+  }
+  $('tgtv').textContent=z.target||'yok';
+  paint();
+}
+function paint(){
+  const z=Z(),c=z.count,t=z.target;
+  $('num').textContent=c;
+  let lit,cur=-1;
+  if(t){const f=Math.min(c/t,1);lit=Math.round(f*N);cur=c?Math.max(lit-1,0):-1}
+  else{lit=c%N||(c?N:0);cur=c?(c-1)%N:-1}
+  beads.forEach((b,i)=>{b.classList.toggle('on',i<lit);b.classList.toggle('now',i===cur&&c>0)});
+  const done=t&&c>=t;
+  document.getElementById('app').classList.toggle('done',!!done);
+  const s=[],tur=z.tur+(done&&S.loop==='loop'?1:0);
+  if(t)s.push(!done?`${t-c} kaldı`:c===t?'Tamamlandı':`Hedef ${t} geçildi`);
+  if(tur)s.push(`${tur} tur`);
+  $('sub').textContent=s.join(' · ');
+  $('hint').style.visibility=c||z.tur?'hidden':'visible';
+}
+
+/* counting */
+let popT;
+function tick(){
+  const z=Z();
+  if(z.target&&S.loop==='loop'&&z.count>=z.target){z.count=0;z.tur++}
+  z.count++;
+  save();paint();
+  const n=$('num');n.classList.add('tap');clearTimeout(popT);popT=setTimeout(()=>n.classList.remove('tap'),110);
+}
+$('stage').addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();tick()});
+$('stage').addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{if(document.querySelector('.sheet.show'))return;if(e.code==='Space'||e.code==='Enter'||e.key==='AudioVolumeUp'){if(e.target.tagName==='BUTTON'&&e.code!=='Space')return;e.preventDefault();tick()}});
+
+$('undo').onclick=()=>{const z=Z();if(z.count>0)z.count--;else if(z.tur>0&&z.target){z.tur--;z.count=z.target}save();paint()};
+
+/* hold to reset */
+let holdT;const rb=$('reset');
+const hStart=e=>{e.preventDefault();delete rb.dataset.r;rb.classList.add('hold');holdT=setTimeout(doReset,900)};
+const hEnd=()=>{rb.classList.remove('hold');clearTimeout(holdT)};
+rb.addEventListener('pointerdown',hStart);
+['pointerup','pointerleave','pointercancel'].forEach(t=>rb.addEventListener(t,hEnd));
+rb.addEventListener('click',()=>{if(!rb.dataset.r)toast('Sıfırlamak için basılı tut')});
+rb.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.repeat===false){doReset()}});
+function doReset(){
+  hEnd();const z=Z();const prev={count:z.count,tur:z.tur};
+  if(!prev.count&&!prev.tur)return;
+  z.count=0;z.tur=0;save();paint();
+  rb.dataset.r=1;
+  toast('Sıfırlandı',()=>{Object.assign(Z(),prev);save();paint()});
+}
+let tT;
+function toast(m,act){
+  $('tmsg').textContent=m;const b=$('tact');b.style.display=act?'':'none';
+  b.onclick=()=>{act&&act();$('toast').classList.remove('show')};
+  $('toast').classList.add('show');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('show'),act?5000:1800);
+}
+
+/* font size, hide */
+$('fsm').onclick=()=>{S.fs=Math.max(14,S.fs-2);save();render()};
+$('fsp').onclick=()=>{S.fs=Math.min(44,S.fs+2);save();render()};
+$('dedit').onclick=()=>openEdit(S.cur);
+$('dhide').onclick=()=>{S.hideDua=S.hideDua?0:1;save();render()};
+
+/* sheets */
+let open=null;
+function show(id){if(open)hide(true);open=$(id);open.classList.add('show');$('scrim').classList.add('show')}
+function hide(quick){if(!open)return;open.classList.remove('show');open=null;if(!quick)$('scrim').classList.remove('show')}
+$('scrim').onclick=()=>hide();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+
+/* list */
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function drawList(){
+  $('list').innerHTML=S.list.map(z=>`<div class="item${z.id===S.cur?' on':''}"><button class="go" data-id="${z.id}"><b>${esc(z.name)}</b><small>${z.count}${z.target?' / '+z.target:''}${z.tur?' · '+z.tur+' tur':''}</small></button><button class="ib" data-ed="${z.id}" aria-label="Düzenle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>`).join('');
+}
+$('list').onclick=e=>{
+  const g=e.target.closest('[data-id]'),ed=e.target.closest('[data-ed]');
+  if(g){S.cur=g.dataset.id;save();render();hide()}
+  else if(ed)openEdit(ed.dataset.ed);
+};
+$('zbtn').onclick=()=>{drawList();show('sh-list')};
+$('addz').onclick=()=>openEdit(null);
+
+/* edit */
+let editing=null,delArm=false;
+function openEdit(id){
+  editing=id;delArm=false;
+  const z=id?S.list.find(x=>x.id===id):null;
+  $('edh').textContent=z?'Zikri düzenle':'Yeni zikir';
+  $('ename').value=z?z.name:'';
+  $('etext').value=z?z.dua:'';
+  $('delrow').style.display=z&&S.list.length>1?'':'none';
+  $('edel').textContent='Bu zikri sil';
+  show('sh-edit');
+}
+$('ecancel').onclick=()=>hide();
+$('esave').onclick=()=>{
+  const name=$('ename').value.trim()||'Zikrim',dua=$('etext').value.replace(/\s+$/,'');
+  if(editing){const z=S.list.find(x=>x.id===editing);z.name=name;z.dua=dua}
+  else{const z=blank();z.name=name;z.dua=dua;z.target=Z().target;S.list.push(z);S.cur=z.id}
+  save();render();hide();
+};
+$('edel').onclick=()=>{
+  if(!delArm){delArm=true;$('edel').textContent='Emin misin? Silmek için tekrar dokun';return}
+  S.list=S.list.filter(x=>x.id!==editing);if(S.cur===editing)S.cur=S.list[0].id;save();render();hide();
+};
+$('paste').onclick=async()=>{
+  try{const t=await navigator.clipboard.readText();if(t){const a=$('etext');a.value=a.value?a.value+'\n'+t:t}}
+  catch(e){$('etext').focus();toast('Kutuya basılı tutup Yapıştır de')}
+};
+
+/* target */
+const PRE=[0,33,99,100,300,1000];
+function drawChips(){
+  const t=Z().target;
+  $('chips').innerHTML=PRE.map(v=>`<button class="chip${v===t?' on':''}" data-v="${v}">${v||'Yok'}</button>`).join('');
+  $('tcustom').value=PRE.includes(t)?'':t;
+  segs();
+}
+function setT(v){const z=Z();z.target=v;save();render();drawChips()}
+$('chips').onclick=e=>{const c=e.target.closest('[data-v]');if(c){setT(+c.dataset.v);hide()}};
+$('tset').onclick=()=>{const v=Math.round(+$('tcustom').value);if(v>0&&v<=100000){setT(v);hide()}};
+$('tcustom').onkeydown=e=>{if(e.key==='Enter')$('tset').click()};
+$('tgtbtn').onclick=()=>{drawChips();show('sh-tgt')};
+
+/* settings */
+function segs(){
+  for(const [id,val] of [['seg-theme',S.theme],['seg-wake',String(S.wake)],['seg-loop',S.loop]])
+    $(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===val));
+}
+$('seg-theme').onclick=e=>{const b=e.target.closest('[data-v]');if(b){S.theme=b.dataset.v;save();render();segs()}};
+$('seg-wake').onclick=e=>{const b=e.target.closest('[data-v]');if(b){S.wake=+b.dataset.v;save();segs();wake()}};
+$('seg-loop').onclick=e=>{const b=e.target.closest('[data-v]');if(b){S.loop=b.dataset.v;save();segs();paint()}};
+$('setbtn').onclick=()=>{segs();show('sh-set')};
+
+/* screen awake */
+let lock=null;
+async function wake(){
+  try{
+    if(S.wake&&'wakeLock' in navigator&&document.visibilityState==='visible'){if(!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}}
+    else if(lock){await lock.release();lock=null}
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',wake);
+document.addEventListener('pointerdown',()=>{if(S.wake&&!lock)wake()},{once:false,passive:true});
+
+function start(){
+  S=load();render();wake();
+  window.claude?.hot?.snapshot?.(()=>({S}));
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start();
+
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){
+  try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+}
+</script>
+</body>
+</html>
